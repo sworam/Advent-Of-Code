@@ -1,6 +1,7 @@
 package main
 
 import (
+	"errors"
 	"fmt"
 	"log"
 	"os"
@@ -30,6 +31,32 @@ func GetIds() []int {
 	return ids
 }
 
+// sort a map of int keys and values by their values
+// direction can be either ASC or DESC
+// returns a list of the sorted keys
+// returns an error if direction is not ASC or DESC
+func SortIntMap(m map[int]int, direction string) ([]int, error) {
+	keys := make([]int, 0, len(m))
+	for id := range m {
+		keys = append(keys, id)
+	}
+
+	switch direction {
+	case "ASC":
+		sort.SliceStable(keys, func(i, j int) bool {
+			return m[keys[i]] < m[keys[j]]
+		})
+		return keys, nil
+	case "DESC":
+		sort.SliceStable(keys, func(i, j int) bool {
+			return m[keys[i]] > m[keys[j]]
+		})
+		return keys, nil
+	default:
+		return []int{}, errors.New("undefined direction")
+	}
+}
+
 func FindMostCommon(ids []int, number int) []int {
 	counter := map[int]int{}
 
@@ -37,19 +64,15 @@ func FindMostCommon(ids []int, number int) []int {
 		counter[i] += 1
 	}
 
-	keys := make([]int, 0, len(counter))
-	for id := range counter {
-		keys = append(keys, id)
+	sortedKeys, error := SortIntMap(counter, "DESC")
+	if error != nil {
+		panic(error)
 	}
-
-	sort.SliceStable(keys, func(i, j int) bool {
-		return counter[keys[i]] > counter[keys[j]]
-	})
 
 	mostCommon := []int{}
 
 	for i := range number {
-		mostCommon = append(mostCommon, keys[i])
+		mostCommon = append(mostCommon, sortedKeys[i])
 	}
 	return mostCommon
 }
