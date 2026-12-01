@@ -19,6 +19,11 @@ function main() {
 	console.log(`minButtonPresses: ${minButtonPresses}`);
 	console.timeEnd("calcMinButtonPresses");
 
+	console.time("findJoltageSolution");
+	const joltageButtonPresses = calcButtonPressesForJoltageSolution(machines);
+	console.log(`joltageButtonPresses: ${joltageButtonPresses}`);
+	console.timeEnd("findJoltageSolution");
+
 	console.timeEnd("TotalExecutionTime");
 }
 
@@ -102,7 +107,128 @@ export function combineButtons(start: boolean[], buttons: Button[]): boolean[] {
 	return result;
 }
 
-function arraysMatch(arr1: boolean[], arr2: boolean[]): boolean {
+function calcButtonPressesForJoltageSolution(machines: Machine[]): number {
+	let totalButtonPresses = 0;
+	for (let i = 0; i < machines.length; i++) {
+		const machine = machines[i];
+		console.log(`searching solution for machine ${i}`);
+		totalButtonPresses += findJoltageSolution(machine).length;
+	}
+	return totalButtonPresses;
+}
+
+function findJoltageSolution(machine: Machine): Button[] {
+	const solutionStack: Button[] = [];
+	const disabledButtons: number[] = [];
+	let currentState = countButtons(solutionStack, machine.targetLights.length);
+	while (!arraysMatch(currentState, machine.joltage)) {
+		console.log(currentState);
+		const nextButton = findNextButton(machine.joltage, machine.buttonsPanel, disabledButtons, solutionStack);
+		solutionStack.push(nextButton);
+		currentState = countButtons(solutionStack, machine.targetLights.length)
+	}
+	return solutionStack;
+}
+
+function findNextButton(target: number[], buttons: Button[], disabledButtons: number[], partialSolution: Button[]): Button {
+	if (buttons.length == 0) {
+		throw new Error("Value Error: can not find solution without buttons");
+	}
+
+	const remainingTarget: number[] = getRemaining(target, partialSolution);
+	disableButtons(remainingTarget, buttons, disabledButtons);
+	const buttonsForLowestPosition: number[] = findLowestPositionButtons(remainingTarget, buttons, disabledButtons);
+	const largestButton: Button = findLargestButton(buttons, buttonsForLowestPosition);
+	return largestButton;
+}
+
+function getRemaining(target: number[], current: Button[]): number[] {
+	const result = target.slice();
+	const currentStatus = countButtons(current, target.length);
+	for (let i = 0; i < currentStatus.length; i++) {
+		result[i] -= currentStatus[i];
+	}
+	return result;
+}
+
+export function disableButtons(remainingTarget: number[], buttons: Button[], disabledButtons: number[]) {
+	// disable a button if it would reduce the remaining target below zero
+	for (let i = 0; i < buttons.length; i++) {
+		if (disabledButtons.includes(i)) {
+			continue;
+		}
+		for (let j = 0; j < remainingTarget.length; j++) {
+			if (remainingTarget[j] == 0 && buttons[i][j]) {
+				disabledButtons.push(j);
+				break;
+			}
+		}
+	}
+}
+
+export function findLowestPositionButtons(remainingTarget: number[], buttons: Button[], disabledButtons: number[]): number[] {
+	const lowestPositions: number[] = findLowestPositions(remainingTarget);
+	const lowestPositionButtons: number[] = [];
+	for (let i = 0; i < buttons.length; i++) {
+		const button = buttons[i];
+		if (disabledButtons.includes(i)) {
+			continue;
+		}
+		for (const pos of lowestPositions) {
+			if (button[pos]) {
+				lowestPositionButtons.push(i);
+				break;
+			}
+		}
+	}
+	return lowestPositionButtons;
+}
+
+export function findLowestPositions(remainingTarget: number[]): number[] {
+	let minTarget = Number.POSITIVE_INFINITY;
+	let lowestPositions: number[] = [];
+	for (let i = 0; i < remainingTarget.length; i++) {
+		const target = remainingTarget[i];
+		if (target < minTarget && target > 0) {
+			minTarget = target;
+			lowestPositions = [];
+		}
+		if (target === minTarget) {
+			lowestPositions.push(i);
+		}
+	}
+	return lowestPositions;
+}
+
+function findLargestButton(allButtons: Button[], selectedButtons: number[]): Button {
+	const buttons: Button[] = selectedButtons.map(i => allButtons[i]);
+	let maxButtonSize = 0;
+	let largestButton: Button = [];
+	for (const button of buttons) {
+		if (button.length > maxButtonSize) {
+			maxButtonSize = button.length;
+			largestButton = button;
+		}
+	}
+	return largestButton;
+}
+
+function countButtons(buttons: Button[], lenButtons: number): number[] {
+	const result: number[] = Array(lenButtons).fill(0);
+	if (buttons.length == 0) {
+		result;
+	}
+	for (const button of buttons) {
+		for (let i = 0; i <= button.length; i++) {
+			if (button[i]) {
+				result[i]++;
+			}
+		}
+	}
+	return result;
+}
+
+export function arraysMatch(arr1: any[], arr2: any[]): boolean {
 	return arr1.every((val, index) => val === arr2[index]);
 }
 
