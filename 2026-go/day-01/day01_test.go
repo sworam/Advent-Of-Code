@@ -10,8 +10,9 @@ func TestFindMostCommon(t *testing.T) {
 	t.Run("most common", func(t *testing.T) {
 		ids := []int{57, 57, 55, 57, 76, 78, 57, 45, 43, 78, 43, 76, 43, 78, 57, 45, 57, 76, 43, 43, 76}
 		number := 3
+		direction := "DESC"
 
-		got := FindMostCommon(ids, number)
+		got := FindTopK(ids, number, direction)
 		want := []int{76, 57, 43}
 
 		if len(got) != len(want) {
@@ -29,8 +30,9 @@ func TestFindMostCommon(t *testing.T) {
 	t.Run("multiplied", func(t *testing.T) {
 		ids := []int{57, 57, 55, 57, 76, 78, 57, 45, 43, 78, 43, 76, 43, 78, 57, 45, 57, 76, 43, 43, 76}
 		number := 3
+		direction := "DESC"
 
-		got := FindMostCommonMultiplied(ids, number)
+		got := FindTopKMultiplied(ids, number, direction)
 		want := 186276
 
 		if got != want {
@@ -111,34 +113,36 @@ func TestFindLeastCommon(t *testing.T) {
 	// Least Common: 55, 45, 78
 	// Multiplied: 193050
 
-	//t.Run("least common", func(t *testing.T) {
-	//	ids := []int{57, 57, 55, 57, 76, 78, 57, 45, 43, 78, 43, 76, 43, 78, 57, 45, 57, 76, 43, 43, 76}
-	//	number := 3
+	t.Run("least common", func(t *testing.T) {
+		ids := []int{57, 57, 55, 57, 76, 78, 57, 45, 43, 78, 43, 76, 43, 78, 57, 45, 57, 76, 43, 43, 76}
+		number := 3
+		direction := "ASC"
 
-	//	got := FindLeastCommonCommon(ids, number)
-	//	want := []int{55, 45, 78}
+		got := FindTopK(ids, number, direction)
+		want := []int{55, 45, 78}
 
-	//	if len(got) != len(want) {
-	//		t.Errorf("got len %d want %d given %v and number %d", len(got), len(want), ids, number)
-	//	}
+		if len(got) != len(want) {
+			t.Errorf("got len %d want %d given %v and number %d", len(got), len(want), ids, number)
+		}
 
-	//	for _, wantValue := range want {
-	//		if !slices.Contains(got, wantValue) {
-	//			t.Errorf("got %v does not contain want %d ", got, wantValue)
-	//		}
-	//	}
-	//})
+		for _, wantValue := range want {
+			if !slices.Contains(got, wantValue) {
+				t.Errorf("got %v does not contain want %d ", got, wantValue)
+			}
+		}
+	})
 
-	//t.Run("multiplied", func(t *testing.T) {
-	//	ids := []int{57, 57, 55, 57, 76, 78, 57, 45, 43, 78, 43, 76, 43, 78, 57, 45, 57, 76, 43, 43, 76}
-	//	number := 3
+	t.Run("multiplied", func(t *testing.T) {
+		ids := []int{57, 57, 55, 57, 76, 78, 57, 45, 43, 78, 43, 76, 43, 78, 57, 45, 57, 76, 43, 43, 76}
+		number := 3
+		direction := "ASC"
 
-	//	got := FindMostLeastMultiplied(ids, number)
-	//	want := 193050
+		got := FindTopKMultiplied(ids, number, direction)
+		want := 193050
 
-	//	if got != want {
-	//		t.Errorf("got %d want %d given %v and number %d", got, want, ids, number)
-	//	}
-	//})
+		if got != want {
+			t.Errorf("got %d want %d given %v and number %d", got, want, ids, number)
+		}
+	})
 
 }

@@ -57,14 +57,14 @@ func SortIntMap(m map[int]int, direction string) ([]int, error) {
 	}
 }
 
-func FindMostCommon(ids []int, number int) []int {
+func FindTopK(ids []int, number int, direction string) []int {
 	counter := map[int]int{}
 
 	for _, i := range ids {
 		counter[i] += 1
 	}
 
-	sortedKeys, error := SortIntMap(counter, "DESC")
+	sortedKeys, error := SortIntMap(counter, direction)
 	if error != nil {
 		panic(error)
 	}
@@ -77,8 +77,8 @@ func FindMostCommon(ids []int, number int) []int {
 	return mostCommon
 }
 
-func FindMostCommonMultiplied(ids []int, number int) int {
-	mostCommon := FindMostCommon(ids, number)
+func FindTopKMultiplied(ids []int, number int, direction string) int {
+	mostCommon := FindTopK(ids, number, direction)
 	result := 1
 
 	for _, i := range mostCommon {
@@ -90,6 +90,8 @@ func FindMostCommonMultiplied(ids []int, number int) int {
 func main() {
 	ids := GetIds()
 	number := 3
-	result := FindMostCommonMultiplied(ids, number)
+	result := FindTopKMultiplied(ids, number, "DESC")
 	fmt.Println("Result day 1-1: ", result)
+	result2 := FindTopKMultiplied(ids, number, "ASC")
+	fmt.Println("Result day 1-2: ", result2)
 }
